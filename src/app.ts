@@ -7,6 +7,8 @@ import { authRouter } from "./modules/auth/auth.route";
 import { userRouter } from "./modules/user/user.route";
 import { postRouter } from "./modules/post/post.route";
 
+import { commentRouter } from "./modules/comment/comment.route";
+
 const app: Application = express();
 
 app.use(
@@ -23,6 +25,7 @@ app.use(cookieParser());
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/posts", postRouter);
+app.use("/api/comments", commentRouter);
 
 app.get("/", async (req, res) => {
   res.send("Getting all users");

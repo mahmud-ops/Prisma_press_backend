@@ -11,9 +11,36 @@ router.post(
   postController.createPost,
 );
 
+router.get(
+  "/",
+  auth(Role.ADMIN, Role.AUTHOR, Role.USER),
+  postController.getAllPost,
+);
 
-router.get("/",postController.getAllPost)
-router.get("/stats",auth(Role.ADMIN),postController.getPostStat)
-router.get("/my-posts",auth(Role.ADMIN,Role.AUTHOR,Role.USER),postController.getMyPost)
+router.get("/stats", auth(Role.ADMIN), postController.getPostStat);
+
+router.get(
+  "/my-posts",
+  auth(Role.ADMIN, Role.AUTHOR, Role.USER),
+  postController.getMyPost,
+);
+
+router.get(
+  "/:postId",
+  auth(Role.ADMIN, Role.AUTHOR, Role.USER),
+  postController.getSinglePost,
+);
+
+router.patch(
+  "/:postId",
+  auth(Role.ADMIN, Role.AUTHOR, Role.USER),
+  postController.updatePost,
+);
+
+router.delete(
+  "/:postId",
+  auth(Role.ADMIN, Role.AUTHOR, Role.USER),
+  postController.deletePost,
+);
 
 export const postRouter = router;
