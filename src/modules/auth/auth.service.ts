@@ -4,6 +4,7 @@ import type { AuthPayload } from "./auth.interface";
 import Jwt, { type SignOptions } from "jsonwebtoken";
 import config from "../../config";
 import { jwtUtils } from "../../utils/jwt";
+import { error } from "node:console";
 
 const longinUserIntoDB = async (payload: AuthPayload) => {
   const { email, password } = payload;
@@ -57,11 +58,46 @@ const longinUserIntoDB = async (payload: AuthPayload) => {
   };
 };
 
-const refreshToken = async() => {
+const refreshToken = async (refreshToken: string) => {
+  // 1. verify token
 
-}
+  const verifiedRefreshToken = jwtUtils.verifyToken(
+    refreshToken,
+    config.jwt_refresh_secret,
+  );
+
+  if (typeof verifiedRefreshToken === "string")
+    throw new Error(verifiedRefreshToken);
+
+  // 2. Get user info from verified token
+  const { id } = verifiedRefreshToken;
+
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id },
+  });
+
+  // 3. Check if user is blocked
+  if (user.activeStatus === "BLOCKED")
+    throw new Error("Your account is blocked, please contact support !");
+
+  // 4. Generate new access token
+  const jwtPayload = {
+    id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+
+  const accessToken = jwtUtils.createToken(
+    jwtPayload,
+    config.jwt_access_secret,
+    config.jwt_access_expires_in as SignOptions,
+  );
+
+  return { accessToken };
+};
 
 export const authservice = {
   longinUserIntoDB,
-  refreshToken
+  refreshToken,
 };

@@ -34,9 +34,27 @@ const loginUser = catchAsync(
   },
 );
 
-const refreshToken = catchAsync(async(req: Request, res: Response, next: NextFunction) => {
-  
-});
+const refreshToken = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const refreshToken = req.cookies.refreshToken;
+
+    const { accessToken } = await authservice.refreshToken(refreshToken);
+
+    res.cookie("accessToken", accessToken, {
+      httpOnly: true,
+      secure: false, // set `true` in production
+      sameSite: "none",
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
+    });
+
+    sendResponse(res, {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: "Token refreshed successfully.",
+      data: { accessToken },
+    });
+  },
+);
 
 export const authController = {
   loginUser,

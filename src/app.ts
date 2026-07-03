@@ -1,12 +1,11 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import express, {
-  type Application
-} from "express";
+import express, { type Application } from "express";
 import config from "./config";
 import { prisma } from "./lib/prisma";
 import { authRouter } from "./modules/auth/auth.route";
 import { userRouter } from "./modules/user/user.route";
+import { postRouter } from "./modules/post/post.route";
 
 const app: Application = express();
 
@@ -23,7 +22,7 @@ app.use(cookieParser());
 
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
-
+app.use("/api/posts", postRouter);
 
 app.get("/", async (req, res) => {
   res.send("Getting all users");
