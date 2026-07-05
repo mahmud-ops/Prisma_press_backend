@@ -36,7 +36,14 @@ const getAllPost = catchAsync(
 
 const getPostStat = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = postService.getPostStatFromDB();
+    const result = await postService.getPostStatFromDB();
+
+    sendResponse(res,{
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: "Fetched post statistics successfully.",
+      data: result,
+    })
   },
 );
 
@@ -74,13 +81,41 @@ const getSinglePost = catchAsync(
 
 const updatePost = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = postService.updatePostIntoDB();
+    const { postId } = req.params as { postId: string };
+    const payload = req.body;
+    const authorId = req.user?.id;
+    const isAdmin = req.user?.role === "ADMIN" ? true : false;
+
+    const result = await postService.updatePostIntoDB(
+      postId,
+      payload,
+      authorId,
+      isAdmin,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: "Updated post successfully.",
+      data: result,
+    });
   },
 );
 
 const deletePost = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = postService.deletePostFromDB();
+    const { postId } = req.params as { postId: string };
+    const authorId = req.user?.id;
+    const isAdmin = req.user?.role === "ADMIN" ? true : false;
+
+    await postService.deletePostFromDB(postId, authorId, isAdmin);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: "Deleted post successfully.",
+      data: null,
+    });
   },
 );
 

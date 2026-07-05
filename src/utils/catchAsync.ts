@@ -11,6 +11,7 @@ export const catchAsync = (fn: RequestHandler) => {
         success: false,
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         message: error.message,
+        error: error,
       });
     }
   };
