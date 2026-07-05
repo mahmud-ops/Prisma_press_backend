@@ -2,11 +2,24 @@ import type { NextFunction, Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { commentService } from "./comment.service";
 import { sendResponse } from "../../utils/sendResponse";
-import HttpStatus  from "http-status";
+import HttpStatus from "http-status";
 
 const getCommentsByAuthor = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = commentService.getCommentsByAuthorFromDB();
+    const { authorId } = req.params;
+
+    if (!authorId || Array.isArray(authorId)) {
+      throw new Error("Invalid authorId");
+    }
+
+    const result = await commentService.getCommentsByAuthorFromDB(authorId);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: "Comment retrieved successfully.",
+      data: result,
+    });
   },
 );
 
@@ -23,12 +36,12 @@ const createComment = catchAsync(
 
     const result = await commentService.createCommentIntoDB(payload, authorId);
 
-    sendResponse(res,{
+    sendResponse(res, {
       success: true,
       statusCode: HttpStatus.CREATED,
       message: "Comment created successfull.",
-      data: result
-    })
+      data: result,
+    });
   },
 );
 

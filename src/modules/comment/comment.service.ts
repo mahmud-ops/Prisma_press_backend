@@ -1,7 +1,21 @@
 import { prisma } from "../../lib/prisma";
 import type { ICreateCommentPayload } from "./comment.interface";
 
-const getCommentsByAuthorFromDB = () => {};
+const getCommentsByAuthorFromDB = async (authorId: string) => {
+  await prisma.user.findFirstOrThrow({
+    where: {
+      id: authorId,
+    },
+  });
+
+  const comments = await prisma.comment.findMany({
+    where: {
+      authorId: authorId,
+    },
+  });
+
+  return comments
+};
 const getSingleCommentFromDB = () => {};
 
 const createCommentIntoDB = async (
