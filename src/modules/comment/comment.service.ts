@@ -1,5 +1,11 @@
+import { error } from "node:console";
+import { Role } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
-import type { ICreateCommentPayload } from "./comment.interface";
+import type {
+  ICreateCommentPayload,
+  IUpdateCommentPayload,
+} from "./comment.interface";
+import type { User } from "../../../generated/prisma/browser";
 
 const getCommentsByAuthorFromDB = async (authorId: string) => {
   await prisma.user.findFirstOrThrow({
@@ -14,9 +20,17 @@ const getCommentsByAuthorFromDB = async (authorId: string) => {
     },
   });
 
-  return comments
+  return comments;
 };
-const getSingleCommentFromDB = () => {};
+const getSingleCommentFromDB = async (commentId: string) => {
+  const result = await prisma.comment.findUniqueOrThrow({
+    where: {
+      id: commentId,
+    },
+  });
+
+  return result;
+};
 
 const createCommentIntoDB = async (
   payload: ICreateCommentPayload,
@@ -38,7 +52,31 @@ const createCommentIntoDB = async (
   return comment;
 };
 
-const updateCommentIntoDB = () => {};
+const updateCommentIntoDB = async (
+  payload: IUpdateCommentPayload,
+  commentId: string,
+  authorId: string,
+  isAdmin: boolean
+) => {
+  const comment = await prisma.comment.findUniqueOrThrow({
+    where: {
+      id: commentId,
+    },
+  });
+
+  if (!isAdmin && comment.authorId !== authorId)
+    throw new Error("Forbidden");
+
+  const updatedComment = await prisma.comment.update({
+    where: {
+      id: commentId,
+    },
+    data: payload,
+  });
+
+  return updatedComment;
+};
+
 const deleteCommentFromDB = () => {};
 const moderateCommentIntoDB = () => {};
 

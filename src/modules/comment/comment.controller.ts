@@ -3,6 +3,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { commentService } from "./comment.service";
 import { sendResponse } from "../../utils/sendResponse";
 import HttpStatus from "http-status";
+import { Role } from "../../../generated/prisma/enums";
 
 const getCommentsByAuthor = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -25,7 +26,19 @@ const getCommentsByAuthor = catchAsync(
 
 const getSingleComment = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = commentService.getSingleCommentFromDB();
+    const { commentId } = req.params;
+
+    if (!commentId || Array.isArray(commentId))
+      throw new Error("Invalid commentId");
+
+    const result = await commentService.getSingleCommentFromDB(commentId);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: "Comment retrieved successfully.",
+      data: result,
+    });
   },
 );
 
@@ -47,7 +60,27 @@ const createComment = catchAsync(
 
 const updateComment = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = commentService.updateCommentIntoDB();
+    const payload = req.body;
+    const { commentId } = req.params;
+    const authorId = req.user?.id;
+    const isAdmin = req.user?.role === Role.ADMIN ? true : false;
+
+    if (!commentId || Array.isArray(commentId))
+      throw new Error("Invalid commentId");
+
+    const result = await commentService.updateCommentIntoDB(
+      payload,
+      commentId,
+      authorId,
+      isAdmin,
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: "Comment updated successfully",
+      data: result,
+    });
   },
 );
 
