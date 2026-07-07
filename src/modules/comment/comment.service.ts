@@ -1,11 +1,9 @@
-import { error } from "node:console";
-import { Role } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
 import type {
+  ICommentModeratePayload,
   ICreateCommentPayload,
   IUpdateCommentPayload,
 } from "./comment.interface";
-import type { User } from "../../../generated/prisma/browser";
 
 const getCommentsByAuthorFromDB = async (authorId: string) => {
   await prisma.user.findFirstOrThrow({
@@ -22,6 +20,7 @@ const getCommentsByAuthorFromDB = async (authorId: string) => {
 
   return comments;
 };
+
 const getSingleCommentFromDB = async (commentId: string) => {
   const result = await prisma.comment.findUniqueOrThrow({
     where: {
@@ -56,7 +55,7 @@ const updateCommentIntoDB = async (
   payload: IUpdateCommentPayload,
   commentId: string,
   authorId: string,
-  isAdmin: boolean
+  isAdmin: boolean,
 ) => {
   const comment = await prisma.comment.findUniqueOrThrow({
     where: {
@@ -64,8 +63,7 @@ const updateCommentIntoDB = async (
     },
   });
 
-  if (!isAdmin && comment.authorId !== authorId)
-    throw new Error("Forbidden");
+  if (!isAdmin && comment.authorId !== authorId) throw new Error("Forbidden");
 
   const updatedComment = await prisma.comment.update({
     where: {
@@ -77,8 +75,43 @@ const updateCommentIntoDB = async (
   return updatedComment;
 };
 
-const deleteCommentFromDB = () => {};
-const moderateCommentIntoDB = () => {};
+const deleteCommentFromDB = async (
+  commentId: string,
+  authorId: string,
+  isAdmin: boolean,
+) => {
+  const comment = await prisma.comment.findUniqueOrThrow({
+    where: {
+      id: commentId,
+    },
+  });
+
+  if (!isAdmin && comment.authorId !== authorId) throw new Error("Forbidden");
+
+  await prisma.comment.delete({
+    where: {
+      id: commentId,
+    },
+  });
+};
+
+const moderateCommentIntoDB = async (
+  isAdmin: boolean,
+  commentId: string,
+  payload: ICommentModeratePayload,
+) => {
+  if (!isAdmin)
+    throw new Error("Forbidden, only admin can access this resource");
+
+  const updatedComment = await prisma.comment.update({
+    where: {
+      id: commentId,
+    },
+    data: payload,
+  });
+
+  return updatedComment;
+};
 
 export const commentService = {
   getCommentsByAuthorFromDB,
