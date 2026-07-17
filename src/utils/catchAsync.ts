@@ -6,13 +6,16 @@ export const catchAsync = (fn: RequestHandler) => {
     try {
       await fn(req, res, next);
     } catch (error: any) {
-      console.log(error);
-      res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-        success: false,
-        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-        message: error.message,
-        error: error,
-      });
+      
+      // console.log(error);
+      // res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+      //   success: false,
+      //   statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      //   message: error.message,
+      //   error: error,
+      // });
+
+      next(error); // goes back to the app.ts file
     }
   };
 };

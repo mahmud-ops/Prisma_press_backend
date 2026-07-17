@@ -23,7 +23,10 @@ const createPost = catchAsync(
 
 const getAllPost = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const result = await postService.getAllPostFromDB();
+    const query = req.query;
+    const result = await postService.getAllPostFromDB(query);
+    console.log(query);
+
 
     sendResponse(res, {
       success: true,
@@ -38,12 +41,12 @@ const getPostStat = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const result = await postService.getPostStatFromDB();
 
-    sendResponse(res,{
+    sendResponse(res, {
       success: true,
       statusCode: HttpStatus.OK,
       message: "Fetched post statistics successfully.",
       data: result,
-    })
+    });
   },
 );
 
