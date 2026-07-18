@@ -21,10 +21,10 @@ const getCommentsByAuthorFromDB = async (authorId: string) => {
   return comments;
 };
 
-const getSingleCommentFromDB = async (commentId: string) => {
-  const result = await prisma.comment.findUniqueOrThrow({
+const getCommentByPostId = async (postId: string) => {
+  const result = await prisma.comment.findMany({
     where: {
-      id: commentId,
+      postId,
     },
   });
 
@@ -115,7 +115,7 @@ const moderateCommentIntoDB = async (
 
 export const commentService = {
   getCommentsByAuthorFromDB,
-  getSingleCommentFromDB,
+  getCommentByPostId,
   createCommentIntoDB,
   updateCommentIntoDB,
   deleteCommentFromDB,

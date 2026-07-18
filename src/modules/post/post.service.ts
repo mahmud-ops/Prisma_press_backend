@@ -1,13 +1,27 @@
-import { title } from "node:process";
 import { CommentStatus, PostStatus } from "../../../generated/prisma/enums";
 import type { PostWhereInput } from "../../../generated/prisma/models";
 import { prisma } from "../../lib/prisma";
-import type { ICreatePostPayload, IUpdatedPostPayload } from "./post.interface";
+import type { ICreatePostPayload, IPostQuery, IUpdatedPostPayload } from "./post.interface";
 
 const createPostIntoDB = async (
   payload: ICreatePostPayload,
   userId: string,
 ) => {
+  const user = await prisma.user.findUniqueOrThrow({
+    where: {
+      id: userId,
+    },
+    include: {
+      subscription: true,
+    },
+  });
+
+  if (payload.isPremium == false && user.subscription?.status !== "ACTIVE") {
+    throw new Error(
+      "You are not a premium user, so you cannot create a premium content.",
+    );
+  }
+
   const result = await prisma.post.create({
     data: {
       ...payload,
@@ -18,14 +32,7 @@ const createPostIntoDB = async (
   return result;
 };
 
-interface IPostQuery extends PostWhereInput {
-  // PostWhereInput provides all Prisma filter fields (title, content, AND, OR, NOT, etc.)
-  searchTerm?: string;
-  page?: string;
-  limit?: string;
-  sortOrder?: string;
-  sortBy?: string;
-}
+
 
 const getAllPostFromDB = async (query: IPostQuery) => {
   const page = Number(query.page) || 1;
@@ -71,6 +78,11 @@ const getAllPostFromDB = async (query: IPostQuery) => {
     });
   }
 
+  // don't show premium posts to normal users
+  andConditions.push({
+    isPremium: false,
+  });
+
   const posts = await prisma.post.findMany({
     skip: (page - 1) * limit, // fixed
     take: limit,
@@ -94,7 +106,21 @@ const getAllPostFromDB = async (query: IPostQuery) => {
     ],
   });
 
-  return posts;
+  const totalPosts = await prisma.post.count({
+    where: {
+      AND: andConditions,
+    },
+  });
+
+  return {
+    data: posts,
+    meta: {
+      page: page,
+      limit: limit,
+      total: totalPosts,
+      totalPages: Math.ceil(totalPosts / limit),
+    },
+  };
 };
 
 const getPostStatFromDB = async () => {
@@ -205,6 +231,7 @@ const getSinglePostFromDB = async (postId: string) => {
     const post = await tx.post.findUniqueOrThrow({
       where: {
         id: postId,
+        isPremium: false,
       },
       include: {
         comments: {

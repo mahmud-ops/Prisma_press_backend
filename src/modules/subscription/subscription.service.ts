@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { stripe } from "../../lib/stripe";
 import { SubscriptionStatus } from "../../../generated/prisma/enums";
 import {
+  getCurrentPeriodEnd,
   handleCheckoutSessionCompleted,
   handleSubscriptionChange,
 } from "./subscription.utils";
@@ -66,15 +67,12 @@ const createCheckoutSession = async (userId: string) => {
 const handleWebhook = async (payload: Buffer, signature: string) => {
   const endpointSecret = config.stripe_endpoint_secret;
 
-  console.log("Event hit");
-
   const event = stripe.webhooks.constructEvent(
     payload,
     signature,
     endpointSecret,
   );
 
-  console.log(event.data.object);
 
   // Handle the event (modified according to my project)
   switch (event.type) {
@@ -92,7 +90,30 @@ const handleWebhook = async (payload: Buffer, signature: string) => {
   }
 };
 
+const getSubscriptionStatus = async (userId: string) => {
+  // 1. Check if sub exists in the DB
+  const subscription = await prisma.subscription.findFirstOrThrow({
+    where: {
+      userId: userId,
+    },
+  });
+
+  // 2. Check if the sub is active (status, expiration date)
+  const isActive =
+    subscription.status === "ACTIVE" &&
+    subscription.currentPeriodEnd &&
+    new Date(subscription.currentPeriodEnd) > new Date();
+
+  // 3. Return desired data
+  return {
+    status: subscription.status,
+    isSubscribed: isActive,
+    getCurrentPeriodEnd: subscription.currentPeriodEnd,
+  };
+};
+
 export const subscriptionService = {
   createCheckoutSession,
   handleWebhook,
+  getSubscriptionStatus,
 };

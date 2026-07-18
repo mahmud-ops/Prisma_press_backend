@@ -24,14 +24,15 @@ const getCommentsByAuthor = catchAsync(
   },
 );
 
-const getSingleComment = catchAsync(
+const getCommentByPostId = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const { commentId } = req.params;
+    const { postId } = req.params;
 
-    if (!commentId || Array.isArray(commentId))
-      throw new Error("Invalid commentId");
+    if (typeof postId !== "string") {
+      throw new Error("Invalid postId");
+    }
 
-    const result = await commentService.getSingleCommentFromDB(commentId);
+    const result = await commentService.getCommentByPostId(postId);
 
     sendResponse(res, {
       success: true,
@@ -130,7 +131,7 @@ const moderateComment = catchAsync(
 
 export const commentController = {
   getCommentsByAuthor,
-  getSingleComment,
+  getCommentByPostId,
   createComment,
   updateComment,
   deleteComment,

@@ -27,12 +27,12 @@ const getAllPost = catchAsync(
     const result = await postService.getAllPostFromDB(query);
     console.log(query);
 
-
     sendResponse(res, {
       success: true,
       statusCode: HttpStatus.OK,
       message: "Fetched all post successfully.",
-      data: result,
+      data: result.data,
+      meta: result.meta,
     });
   },
 );

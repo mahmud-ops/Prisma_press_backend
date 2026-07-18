@@ -6,10 +6,10 @@ import { notFound } from "./middlewares/notFound";
 import { authRouter } from "./modules/auth/auth.route";
 import { commentRouter } from "./modules/comment/comment.route";
 import { postRouter } from "./modules/post/post.route";
-import { userRouter } from "./modules/user/user.route";
-import { subscriptionRouter } from "./modules/subscription/subscription.route";
-import { stripe } from "./lib/stripe";
+import { premiumRouter } from "./modules/premium/premium.route";
 import { subscriptionController } from "./modules/subscription/subscription.controller";
+import { subscriptionRouter } from "./modules/subscription/subscription.route";
+import { userRouter } from "./modules/user/user.route";
 
 const app: Application = express();
 
@@ -39,6 +39,7 @@ app.use("/api/posts", postRouter);
 app.use("/api/comments", commentRouter);
 app.use("/api/subscription", subscriptionRouter);
 app.use("/api/subscription", subscriptionRouter);
+app.use("/api/premium", premiumRouter);
 
 // error handlers
 app.use(notFound);
